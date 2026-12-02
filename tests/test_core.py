@@ -153,3 +153,9 @@ def test_validate_http_warning():
 def test_report_as_dict():
     d = validate("https://example.com/?utm_source=a").as_dict()
     assert d["ok"] is False and isinstance(d["issues"], list)
+
+
+def test_strip_matomo_and_piwik():
+    u = "https://example.com/?mtm_campaign=x&pk_kwd=y&page=2"
+    assert strip(u) == "https://example.com/?page=2"
+    assert strip(u, utm=False) == u
