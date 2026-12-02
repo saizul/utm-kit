@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added
+
+- `strip` also removes Matomo `mtm_*` and Piwik `pk_*` campaign parameters
+
 ## [0.1.0] - 2026-12-02
 
 ### Added

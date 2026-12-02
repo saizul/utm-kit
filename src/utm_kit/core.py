@@ -8,6 +8,8 @@ from urllib.parse import SplitResult, parse_qsl, urlencode, urlsplit, urlunsplit
 
 UTM_KEYS = ("utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content", "utm_id")
 REQUIRED = ("utm_source", "utm_medium", "utm_campaign")
+# Matomo (mtm_) and legacy Piwik (pk_) campaign parameters, removed together with UTM tags.
+OTHER_CAMPAIGN_PREFIXES = ("mtm_", "pk_")
 CLICK_IDS = (
     "gclid",
     "gbraid",
@@ -148,7 +150,11 @@ def strip(url: str, click_ids: bool = True, utm: bool = True, extra: tuple[str, 
         drop.update(UTM_KEYS)
     if click_ids:
         drop.update(CLICK_IDS)
-    kept = [(k, v) for k, v in parse_qsl(parts.query, keep_blank_values=True) if k not in drop]
+    kept = [
+        (k, v)
+        for k, v in parse_qsl(parts.query, keep_blank_values=True)
+        if k not in drop and not (utm and k.startswith(OTHER_CAMPAIGN_PREFIXES))
+    ]
     return urlunsplit((parts.scheme, parts.netloc, parts.path, urlencode(kept), parts.fragment))
 
 
