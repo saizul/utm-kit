@@ -159,3 +159,9 @@ def test_strip_matomo_and_piwik():
     u = "https://example.com/?mtm_campaign=x&pk_kwd=y&page=2"
     assert strip(u) == "https://example.com/?page=2"
     assert strip(u, utm=False) == u
+
+
+def test_allow_lists():
+    url = "https://example.com/?utm_source=fb&utm_medium=social&utm_campaign=c"
+    assert validate(url, allowed_sources=("facebook",)).ok is False
+    assert validate(url, allowed_sources=("FB",), allowed_mediums=("social",)).ok is True

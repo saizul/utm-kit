@@ -60,3 +60,9 @@ def test_check_json_strict(capsys):
     assert main(["check", "--strict", "--json", url]) == 1
     data = json.loads(capsys.readouterr().out)
     assert data[0]["ok"] is True and data[0]["issues"]
+
+
+def test_check_allow_medium():
+    url = "https://example.com/?utm_source=a&utm_medium=email&utm_campaign=c"
+    assert main(["check", url, "--allow-medium", "cpc"]) == 1
+    assert main(["check", url, "--allow-medium", "email"]) == 0

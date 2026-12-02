@@ -158,7 +158,11 @@ def strip(url: str, click_ids: bool = True, utm: bool = True, extra: tuple[str, 
     return urlunsplit((parts.scheme, parts.netloc, parts.path, urlencode(kept), parts.fragment))
 
 
-def validate(url: str) -> Report:
+def validate(
+    url: str,
+    allowed_sources: tuple[str, ...] = (),
+    allowed_mediums: tuple[str, ...] = (),
+) -> Report:
     """Check a tagged URL for problems that break or fragment campaign reports."""
     parts = _split(url)
     pairs = parse_qsl(parts.query, keep_blank_values=True)
@@ -194,6 +198,10 @@ def validate(url: str) -> Report:
             rep.issues.append(Issue("warning", k, "contains spaces; use hyphens"))
         elif not _VALUE_OK.match(v.lower()):
             rep.issues.append(Issue("warning", k, f"{v!r} has unusual characters"))
+    for key, allowed in (("utm_source", allowed_sources), ("utm_medium", allowed_mediums)):
+        val = rep.params.get(key, "")
+        if allowed and val and val.lower() not in {a.lower() for a in allowed}:
+            rep.issues.append(Issue("error", key, f"{val!r} is not in the allowed list"))
     med = rep.params.get("utm_medium", "").lower()
     if med and med not in KNOWN_MEDIUMS:
         rep.issues.append(

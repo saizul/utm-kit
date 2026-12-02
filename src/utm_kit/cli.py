@@ -46,6 +46,8 @@ def main(argv: list[str] | None = None) -> int:
     c.add_argument("urls", nargs="+", help="URLs, or - to read stdin")
     c.add_argument("--json", action="store_true")
     c.add_argument("--strict", action="store_true", help="treat warnings as errors")
+    c.add_argument("--allow-source", action="append", default=[], help="allowed utm_source")
+    c.add_argument("--allow-medium", action="append", default=[], help="allowed utm_medium")
 
     args = p.parse_args(argv)
     try:
@@ -78,7 +80,10 @@ def main(argv: list[str] | None = None) -> int:
                     )
                 )
             return 0
-        reports = [validate(u) for u in _read_urls(args.urls)]
+        reports = [
+            validate(u, tuple(args.allow_source), tuple(args.allow_medium))
+            for u in _read_urls(args.urls)
+        ]
     except UtmError as exc:
         print(f"utm-kit: {exc}", file=sys.stderr)
         return 2
