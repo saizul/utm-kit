@@ -6,6 +6,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
+- `check --allow-source/--allow-medium` and `validate(allowed_sources=, allowed_mediums=)` enforce a team naming convention
 - `strip` also removes Matomo `mtm_*` and Piwik `pk_*` campaign parameters
 
 ## [0.1.0] - 2026-12-02
